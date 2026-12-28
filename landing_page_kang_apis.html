@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kang Apis — 2027</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        bottle: {
+                            DEFAULT: '#006A4E',
+                            light: '#008260',
+                            soft: '#E6F0ED'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Kustomisasi animasi roller angka 6 ke 7 */
+        .digit-viewport {
+            height: 1.12em;
+            line-height: 1.12em;
+            overflow: hidden;
+            display: inline-flex;
+            flex-direction: column;
+            vertical-align: top;
+        }
+
+        .digit-track {
+            display: flex;
+            flex-direction: column;
+            transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: transform;
+        }
+
+        .digit-track.is-2027 {
+            transform: translateY(-50%);
+        }
+
+        /* Efek garis bawah halus pada menu */
+        .nav-link {
+            position: relative;
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 1.5px;
+            bottom: -4px;
+            left: 0;
+            background-color: #006A4E;
+            transition: width 0.25s ease;
+        }
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        /* Transisi lembut untuk teks status di bawah angka */
+        .status-caption {
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+    </style>
+</head>
+<body class="bg-[#F9FAF9] text-[#111827] antialiased selection:bg-bottle-soft selection:text-bottle">
+
+    <!-- Navigasi Melayang Kanan Atas (Tanpa Header Bar) -->
+    <nav aria-label="Menu Utama" class="fixed top-0 right-0 z-50 p-6 sm:p-10">
+        <ul class="flex items-center gap-6 sm:gap-8 text-sm font-medium text-neutral-600">
+            <li>
+                <a href="https://note.kangapis.web.id" target="_blank" rel="noopener noreferrer" 
+                   class="nav-link hover:text-bottle transition-colors duration-200 py-1">
+                    Kirim Note
+                </a>
+            </li>
+            <li>
+                <a href="#kontak" 
+                   class="nav-link hover:text-bottle transition-colors duration-200 py-1">
+                    Kontak
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- Hero Section: Full Screen Centered Counter -->
+    <main class="relative min-h-screen flex flex-col items-center justify-center px-6 select-none overflow-hidden">
+        <!-- Canvas Kembang Api (Di belakang angka 2027) -->
+        <canvas id="fireworksCanvas" class="absolute inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+        <div id="counterTrigger" 
+             role="button" 
+             tabindex="0" 
+             title="Klik untuk memutar ulang animasi"
+             aria-label="Tahun 2026 berubah menjadi 2027. Klik untuk memutar ulang."
+             class="relative z-10 group cursor-pointer flex flex-col items-center focus:outline-none">
+            
+            <!-- Angka Tahun -->
+            <div class="font-display font-extrabold text-[22vw] sm:text-[150px] md:text-[190px] lg:text-[220px] leading-none tracking-[-0.04em] text-[#3e6ea7] flex items-start tabular-nums">
+                <span>202</span>
+                <div class="digit-viewport text-[#073B7B]">
+                    <div id="digitTrack" class="digit-track">
+                        <span>6</span>
+                        <span>7</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer Kontak -->
+    <footer id="kontak" class="border-t border-neutral-200/80 bg-white">
+        <div class="max-w-5xl mx-auto px-6 py-14 sm:py-16 flex flex-col items-center justify-center gap-8">
+            
+            <!-- Daftar Kontak -->
+            <div class="flex flex-col sm:flex-row items-center gap-5 sm:gap-10">
+                
+                <!-- Email -->
+                <a href="mailto:apiz.kang@gmail.com" 
+                   class="group flex items-center gap-3 text-sm sm:text-base text-neutral-600 hover:text-bottle transition-colors duration-200 p-2 rounded-xl">
+                    <span class="w-10 h-10 rounded-full bg-neutral-100 group-hover:bg-bottle-soft flex items-center justify-center transition-colors duration-200">
+                        <svg class="w-4 h-4 text-neutral-500 group-hover:text-bottle transition-colors" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
+                        </svg>
+                    </span>
+                    <span class="font-medium">apiz.kang@gmail.com</span>
+                </a>
+
+                <!-- Pemisah Tipis (Desktop) -->
+                <span class="hidden sm:block w-1 h-1 rounded-full bg-neutral-300" aria-hidden="true"></span>
+
+                <!-- Instagram -->
+                <a href="https://instagram.com/kang.apiz" target="_blank" rel="noopener noreferrer" 
+                   class="group flex items-center gap-3 text-sm sm:text-base text-neutral-600 hover:text-bottle transition-colors duration-200 p-2 rounded-xl">
+                    <span class="w-10 h-10 rounded-full bg-neutral-100 group-hover:bg-bottle-soft flex items-center justify-center transition-colors duration-200">
+                        <svg class="w-4 h-4 text-neutral-500 group-hover:text-bottle transition-colors" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                            <rect width="18" height="18" x="3" y="3" rx="5" ry="5"></rect>
+                            <path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"></path>
+                            <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" stroke-linecap="round"></line>
+                        </svg>
+                    </span>
+                    <span class="font-medium">instagram.com/kang.apiz</span>
+                </a>
+
+            </div>
+
+            <!-- Copyright -->
+            <p class="text-xs text-neutral-400 tracking-wide">
+                &copy; 2027 Kang Apis
+            </p>
+
+        </div>
+    </footer>
+
+    <!-- Script Animasi Counter -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const digitTrack = document.getElementById('digitTrack');
+            const counterTrigger = document.getElementById('counterTrigger');
+            let isAnimating = false;
+
+            /**
+             * Menjalankan animasi perubahan angka dari 2026 ke 2027
+             */
+            function playTransition() {
+                if (isAnimating) return;
+                isAnimating = true;
+
+                // Reset posisi ke 6 terlebih dahulu
+                digitTrack.classList.remove('is-2027');
+
+                // Jalankan animasi ke 7 setelah jeda singkat
+                setTimeout(() => {
+                    digitTrack.classList.add('is-2027');
+                    
+                    setTimeout(() => {
+                        isAnimating = false;
+                    }, 900);
+                }, 800);
+            }
+
+            // Jalankan animasi otomatis saat halaman dimuat
+            setTimeout(() => {
+                playTransition();
+            }, 600);
+
+            // Izinkan pengguna mengklik atau menekan Enter pada angka untuk mengulang animasi
+            counterTrigger.addEventListener('click', playTransition);
+            counterTrigger.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    playTransition();
+                }
+            });
+
+            // --- Animasi Kembang Api Berkelanjutan ---
+            const canvas = document.getElementById('fireworksCanvas');
+            const ctx = canvas.getContext('2d');
+            let cw, ch;
+            const particles = [];
+            const colors = ['#073B7B', '#3e6ea7', '#006A4E', '#EAB308', '#60A5FA', '#34D399'];
+
+            function resizeCanvas() {
+                cw = canvas.width = canvas.parentElement.offsetWidth;
+                ch = canvas.height = canvas.parentElement.offsetHeight;
+            }
+            window.addEventListener('resize', resizeCanvas);
+            resizeCanvas();
+
+            class Particle {
+                constructor(x, y, color) {
+                    this.x = x;
+                    this.y = y;
+                    this.color = color;
+                    const angle = Math.random() * Math.PI * 2;
+                    const speed = Math.random() * 4.5 + 1.5;
+                    this.vx = Math.cos(angle) * speed;
+                    this.vy = Math.sin(angle) * speed;
+                    this.alpha = 1;
+                    this.decay = Math.random() * 0.015 + 0.012;
+                    this.gravity = 0.05;
+                    this.size = Math.random() * 2.5 + 1.5;
+                }
+
+                update() {
+                    this.vx *= 0.98;
+                    this.vy *= 0.98;
+                    this.vy += this.gravity;
+                    this.x += this.vx;
+                    this.y += this.vy;
+                    this.alpha -= this.decay;
+                }
+
+                draw() {
+                    ctx.save();
+                    ctx.globalAlpha = Math.max(0, this.alpha);
+                    ctx.fillStyle = this.color;
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+            }
+
+            function createBurst(x, y) {
+                const particleCount = 38 + Math.floor(Math.random() * 25);
+                const mainColor = colors[Math.floor(Math.random() * colors.length)];
+                for (let i = 0; i < particleCount; i++) {
+                    const color = Math.random() > 0.25 ? mainColor : colors[Math.floor(Math.random() * colors.length)];
+                    particles.push(new Particle(x, y, color));
+                }
+            }
+
+            function launchRandomFirework() {
+                // Area ledakan tersebar di sekitar angka 2027
+                const x = cw * (0.15 + Math.random() * 0.7);
+                const y = ch * (0.15 + Math.random() * 0.65);
+                createBurst(x, y);
+            }
+
+            function animateFireworks() {
+                ctx.clearRect(0, 0, cw, ch);
+
+                for (let i = particles.length - 1; i >= 0; i--) {
+                    const p = particles[i];
+                    p.update();
+                    p.draw();
+                    if (p.alpha <= 0) {
+                        particles.splice(i, 1);
+                    }
+                }
+
+                requestAnimationFrame(animateFireworks);
+            }
+
+            // Mulai ledakan kembang api terus-menerus
+            animateFireworks();
+            setTimeout(() => {
+                launchRandomFirework();
+                setInterval(() => {
+                    launchRandomFirework();
+                    if (Math.random() > 0.45) {
+                        setTimeout(launchRandomFirework, 220);
+                    }
+                }, 900);
+            }, 400);
+        });
+    </script>
+</body>
+</html>
