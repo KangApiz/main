@@ -125,6 +125,29 @@
         </div>
     </main>
 
+    <!-- Section Mini Game: Black Cat Runner (ala Google Dino) -->
+    <section id="game" class="w-full py-16 sm:py-20 px-6 bg-[#F9FAF9] border-t border-neutral-200/70">
+        <div class="max-w-3xl mx-auto flex flex-col items-center gap-4">
+            <div class="w-full flex items-center justify-end gap-4 text-xs sm:text-sm font-medium text-neutral-500 px-1 tabular-nums">
+                <span>HI <strong id="hiScore" class="text-neutral-700">00000</strong></span>
+                <span id="currentScore" class="text-[#073B7B] font-semibold">00000</span>
+            </div>
+
+            <div class="relative w-full bg-white border border-neutral-200 rounded-2xl shadow-sm overflow-hidden select-none">
+                <canvas id="catGameCanvas" class="block w-full h-[200px] sm:h-[220px] cursor-pointer"></canvas>
+
+                <!-- Overlay Game Over -->
+                <div id="gameOverOverlay" class="hidden absolute inset-0 bg-white/80 backdrop-blur-[2px] flex flex-col items-center justify-center gap-3">
+                    <p class="font-display font-bold text-lg text-[#111827] tracking-tight">Game Over</p>
+                    <button id="restartGameBtn" type="button"
+                            class="px-5 py-2 rounded-full bg-[#111827] hover:bg-[#073B7B] text-white text-xs sm:text-sm font-medium transition-colors duration-200 shadow-sm">
+                        Main Lagi
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+    
     <!-- Footer Kontak -->
     <footer id="kontak" class="border-t border-neutral-200/80 bg-white">
         <div class="max-w-5xl mx-auto px-6 py-14 sm:py-16 flex flex-col items-center justify-center gap-8">
