@@ -15,6 +15,52 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 
     <script>
+        // --- Pelacak Kunjungan & Klik Tanpa 3rd Party ---
+const TRACKER_URL = 'https://script.google.com/macros/s/AKfycbyAl5zeV9Rsx4_euT3iVgxe32TpbcQeQa3ypAbV87Xofnt4WaTT0zDrADNRLfSV0k8tNg/exec';
+
+const getSourceParam = () => {
+  const params = new URLSearchParams(window.location.search);
+  const src = params.get('src') || params.get('utm_source');
+  if (src) {
+    try { sessionStorage.setItem('visitor_src', src); } catch {}
+    return src;
+  }
+  try {
+    return sessionStorage.getItem('visitor_src') || 'direct';
+  } catch {
+    return 'direct';
+  }
+};
+
+const trackEvent = (eventName) => {
+  if (!TRACKER_URL || TRACKER_URL.includes('PASTE_WEB_APP_URL')) return;
+  const payload = JSON.stringify({
+    event: eventName,
+    source: getSourceParam(),
+    referrer: document.referrer || 'direct',
+    device: navigator.userAgent
+  });
+
+  if (navigator.sendBeacon) {
+    navigator.sendBeacon(TRACKER_URL, new Blob([payload], { type: 'text/plain' }));
+  } else {
+    fetch(TRACKER_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain' },
+      body: payload
+    }).catch(() => {});
+  }
+};
+
+// Catat saat halaman dibuka
+trackEvent('visit');
+
+// Catat saat tombol Home diklik
+const homeBtn = document.querySelector('a[href="https://kangapis.web.id"]');
+if (homeBtn) {
+  homeBtn.addEventListener('click', () => trackEvent('click_home'));
+}
         tailwind.config = {
             theme: {
                 extend: {
