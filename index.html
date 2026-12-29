@@ -326,5 +326,330 @@
             }, 400);
         });
     </script>
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // --- Mini Game: Black Cat Runner (ala Chrome Dino) ---
+        const gameCanvas = document.getElementById('catGameCanvas');
+        if (gameCanvas) {
+            const gCtx = gameCanvas.getContext('2d');
+            const currentScoreEl = document.getElementById('currentScore');
+            const hiScoreEl = document.getElementById('hiScore');
+            const gameOverOverlay = document.getElementById('gameOverOverlay');
+            const restartGameBtn = document.getElementById('restartGameBtn');
+
+            let gw = 600;
+            let gh = 200;
+            const groundYOffset = 34;
+
+            let gameRunning = false;
+            let gameOver = false;
+            let score = 0;
+            let hiScore = Number(localStorage.getItem('kangapis_cat_hi') || 0);
+            let speed = 6;
+            let frame = 0;
+            let spawnTimer = 0;
+            let obstacles = [];
+
+            hiScoreEl.textContent = String(hiScore).padStart(5, '0');
+
+            const cat = {
+                x: 56,
+                y: 0,
+                w: 36,
+                h: 28,
+                vy: 0,
+                gravity: 0.65,
+                jumpPower: -11.5,
+                grounded: true
+            };
+
+            function resizeGameCanvas() {
+                const rect = gameCanvas.parentElement.getBoundingClientRect();
+                gw = Math.max(300, Math.floor(rect.width));
+                gh = gameCanvas.clientHeight || 200;
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                gameCanvas.width = gw * dpr;
+                gameCanvas.height = gh * dpr;
+                gCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                if (cat.grounded) {
+                    cat.y = gh - groundYOffset - cat.h;
+                }
+            }
+            window.addEventListener('resize', resizeGameCanvas);
+            resizeGameCanvas();
+
+            function resetGame() {
+                obstacles = [];
+                score = 0;
+                speed = 6;
+                frame = 0;
+                spawnTimer = 60;
+                gameOver = false;
+                gameRunning = true;
+                cat.y = gh - groundYOffset - cat.h;
+                cat.vy = 0;
+                cat.grounded = true;
+                gameOverOverlay.classList.add('hidden');
+                currentScoreEl.textContent = '00000';
+            }
+
+            function jump() {
+                if (!gameRunning && !gameOver) {
+                    resetGame();
+                }
+                if (cat.grounded && gameRunning) {
+                    cat.vy = cat.jumpPower;
+                    cat.grounded = false;
+                }
+            }
+
+            // Gambar kucing hitam minimalis
+            function drawBlackCat(x, y, currentFrame) {
+                gCtx.save();
+                gCtx.fillStyle = '#111827';
+
+                // Ekor melengkung
+                const tailWave = Math.sin(currentFrame * 0.25) * 4;
+                gCtx.strokeStyle = '#111827';
+                gCtx.lineWidth = 4;
+                gCtx.lineCap = 'round';
+                gCtx.beginPath();
+                gCtx.moveTo(x + 4, y + 14);
+                gCtx.quadraticCurveTo(x - 10, y + 8 + tailWave, x - 6, y - 2 + tailWave);
+                gCtx.stroke();
+
+                // Badan
+                gCtx.beginPath();
+                gCtx.roundRect(x + 2, y + 10, 26, 13, 6);
+                gCtx.fill();
+
+                // Kepala
+                gCtx.beginPath();
+                gCtx.arc(x + 27, y + 9, 8.5, 0, Math.PI * 2);
+                gCtx.fill();
+
+                // Telinga kiri & kanan
+                gCtx.beginPath();
+                gCtx.moveTo(x + 21, y + 4);
+                gCtx.lineTo(x + 22, y - 4);
+                gCtx.lineTo(x + 27, y + 2);
+                gCtx.fill();
+
+                gCtx.beginPath();
+                gCtx.moveTo(x + 27, y + 2);
+                gCtx.lineTo(x + 32, y - 4);
+                gCtx.lineTo(x + 34, y + 5);
+                gCtx.fill();
+
+                // Mata putih kecil
+                gCtx.fillStyle = '#FFFFFF';
+                gCtx.beginPath();
+                gCtx.arc(x + 30.5, y + 8, 1.5, 0, Math.PI * 2);
+                gCtx.fill();
+
+                // Kaki (animasi lari)
+                gCtx.fillStyle = '#111827';
+                const legOffset = cat.grounded ? Math.sin(currentFrame * 0.35) * 4 : 0;
+                gCtx.fillRect(x + 6 + legOffset, y + 21, 4, 7);
+                gCtx.fillRect(x + 20 - legOffset, y + 21, 4, 7);
+
+                gCtx.restore();
+            }
+
+            // Gambar rintangan: Ember (bawah) & Jemuran Baju (atas)
+            function drawObstacle(obs) {
+                gCtx.save();
+                if (obs.type === 'bucket') {
+                    // Ember (harus dilompati)
+                    const { x, y, w, h } = obs;
+                    gCtx.fillStyle = obs.color;
+                    gCtx.beginPath();
+                    gCtx.moveTo(x, y + 4);
+                    gCtx.lineTo(x + w, y + 4);
+                    gCtx.lineTo(x + w - 4, y + h);
+                    gCtx.lineTo(x + 4, y + h);
+                    gCtx.closePath();
+                    gCtx.fill();
+
+                    // Bibir ember bagian atas
+                    gCtx.fillStyle = '#073B7B';
+                    gCtx.beginPath();
+                    gCtx.roundRect(x - 2, y, w + 4, 6, 3);
+                    gCtx.fill();
+
+                    // Gagang ember melengkung
+                    gCtx.strokeStyle = '#6B7280';
+                    gCtx.lineWidth = 2;
+                    gCtx.beginPath();
+                    gCtx.arc(x + w / 2, y + 3, w * 0.42, Math.PI, 0, false);
+                    gCtx.stroke();
+                } else if (obs.type === 'clothesline') {
+                    // Jemuran Baju (kucing harus stay di bawah, tidak boleh lompat)
+                    const { x, y, w, h } = obs;
+                    const lineY = y + 6;
+
+                    // Tali jemuran
+                    gCtx.strokeStyle = '#4B5563';
+                    gCtx.lineWidth = 2;
+                    gCtx.beginPath();
+                    gCtx.moveTo(x - 8, lineY);
+                    gCtx.lineTo(x + w + 8, lineY);
+                    gCtx.stroke();
+
+                    // Baju 1 (kiri)
+                    gCtx.fillStyle = '#3e6ea7';
+                    gCtx.beginPath();
+                    gCtx.roundRect(x + 2, lineY + 2, 18, h - 10, 3);
+                    gCtx.fill();
+                    gCtx.fillRect(x - 2, lineY + 2, 6, 10);
+                    gCtx.fillRect(x + 18, lineY + 2, 6, 10);
+
+                    // Baju 2 (kanan)
+                    gCtx.fillStyle = '#006A4E';
+                    gCtx.beginPath();
+                    gCtx.roundRect(x + 28, lineY + 2, 18, h - 6, 3);
+                    gCtx.fill();
+                    gCtx.fillRect(x + 24, lineY + 2, 6, 9);
+                    gCtx.fillRect(x + 44, lineY + 2, 6, 9);
+
+                    // Jepitan jemuran
+                    gCtx.fillStyle = '#EAB308';
+                    gCtx.fillRect(x + 6, lineY - 3, 3, 6);
+                    gCtx.fillRect(x + 13, lineY - 3, 3, 6);
+                    gCtx.fillRect(x + 32, lineY - 3, 3, 6);
+                    gCtx.fillRect(x + 39, lineY - 3, 3, 6);
+                }
+                gCtx.restore();
+            }
+
+            function updateAndDraw() {
+                gCtx.clearRect(0, 0, gw, gh);
+                const groundY = gh - groundYOffset;
+
+                // Garis tanah
+                gCtx.strokeStyle = '#E5E7EB';
+                gCtx.lineWidth = 2;
+                gCtx.beginPath();
+                gCtx.moveTo(0, groundY);
+                gCtx.lineTo(gw, groundY);
+                gCtx.stroke();
+
+                if (gameRunning && !gameOver) {
+                    frame++;
+                    score += 0.15;
+                    const displayScore = Math.floor(score);
+                    currentScoreEl.textContent = String(displayScore).padStart(5, '0');
+                    speed = Math.min(11, 6 + displayScore * 0.008);
+
+                    // Fisika lompatan kucing
+                    cat.vy += cat.gravity;
+                    cat.y += cat.vy;
+                    if (cat.y >= groundY - cat.h) {
+                        cat.y = groundY - cat.h;
+                        cat.vy = 0;
+                        cat.grounded = true;
+                    }
+
+                    // Spawn rintangan (Ember atau Jemuran Baju)
+                    // Jarak antar rintangan semakin rapat seiring naiknya kecepatan/skor, namun tetap doable
+                    spawnTimer--;
+                    if (spawnTimer <= 0) {
+                        const lastObs = obstacles[obstacles.length - 1];
+                        const isClothesline = Math.random() > 0.45;
+                        if (isClothesline) {
+                            const w = 52;
+                            const h = 38;
+                            const clearanceAboveGround = cat.h + 10;
+                            obstacles.push({
+                                type: 'clothesline',
+                                x: gw + 20,
+                                y: groundY - clearanceAboveGround - h,
+                                w,
+                                h
+                            });
+                        } else {
+                            const h = 26 + Math.floor(Math.random() * 10);
+                            const w = 26 + Math.floor(Math.random() * 8);
+                            obstacles.push({
+                                type: 'bucket',
+                                x: gw + 20,
+                                y: groundY - h,
+                                w,
+                                h,
+                                color: Math.random() > 0.5 ? '#3e6ea7' : '#006A4E'
+                            });
+                        }
+
+                        // Progresi kepadatan (0.0 di awal -> 1.0 saat skor tinggi / speed maksimal)
+                        const difficulty = Math.min(1, (speed - 6) / 5);
+                        const minSafeGap = (lastObs && lastObs.type === 'bucket') ? 40 : 34;
+                        const baseMin = Math.max(minSafeGap, Math.floor(68 - difficulty * 32));
+                        const randomSpread = Math.floor(42 - difficulty * 24);
+                        spawnTimer = baseMin + Math.floor(Math.random() * Math.max(8, randomSpread));
+                    }
+
+                    // Update & cek tabrakan
+                    for (let i = obstacles.length - 1; i >= 0; i--) {
+                        const o = obstacles[i];
+                        o.x -= speed;
+
+                        if (
+                            cat.x + 6 < o.x + o.w &&
+                            cat.x + cat.w - 6 > o.x &&
+                            cat.y + 4 < o.y + o.h &&
+                            cat.y + cat.h - 2 > o.y
+                        ) {
+                            gameOver = true;
+                            gameRunning = false;
+                            if (displayScore > hiScore) {
+                                hiScore = displayScore;
+                                localStorage.setItem('kangapis_cat_hi', String(hiScore));
+                                hiScoreEl.textContent = String(hiScore).padStart(5, '0');
+                            }
+                            gameOverOverlay.classList.remove('hidden');
+                        }
+
+                        if (o.x + o.w < -20) {
+                            obstacles.splice(i, 1);
+                        }
+                    }
+                }
+
+                // Gambar semua elemen
+                obstacles.forEach(drawObstacle);
+                drawBlackCat(cat.x, cat.y, gameRunning ? frame : 0);
+
+                if (!gameRunning && !gameOver) {
+                    gCtx.fillStyle = '#9CA3AF';
+                    gCtx.font = '500 13px Inter, sans-serif';
+                    gCtx.textAlign = 'center';
+                    gCtx.fillText('Klik / Spasi untuk mulai', gw / 2, gh / 2 - 6);
+                }
+
+                requestAnimationFrame(updateAndDraw);
+            }
+
+            // Event kontrol
+            gameCanvas.addEventListener('pointerdown', (e) => {
+                e.stopPropagation();
+                jump();
+            });
+
+            restartGameBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                resetGame();
+            });
+
+            window.addEventListener('keydown', (e) => {
+                if (e.code === 'Space' || e.code === 'ArrowUp') {
+                    e.preventDefault();
+                    jump();
+                }
+            });
+
+            updateAndDraw();
+        }
+    });
+</script>
 </body>
 </html>
